@@ -1,7 +1,8 @@
 import { defineAgent } from "eve";
-import { models } from "#lib/model.ts";
+import { modelOptions, models } from "#lib/model.ts";
 
 export default defineAgent({
   model: models.orchestrator,
+  modelOptions,
   modelContextWindowTokens: 200_000,
 });
