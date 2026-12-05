@@ -39,12 +39,12 @@ function fileEnv(name) {
   }
 }
 
-const hasBedrockKey =
-  Boolean(process.env.AWS_BEARER_TOKEN_BEDROCK) ||
-  [".env.local", ".env"].some((f) => Boolean(fileEnv(f).AWS_BEARER_TOKEN_BEDROCK));
-if (!hasBedrockKey) {
+const hasAnthropicKey =
+  Boolean(process.env.ANTHROPIC_API_KEY) ||
+  [".env.local", ".env"].some((f) => Boolean(fileEnv(f).ANTHROPIC_API_KEY));
+if (!hasAnthropicKey) {
   console.error(
-    "AWS_BEARER_TOKEN_BEDROCK is not set (shell or .env.local). Evals run the real agent and judge on Bedrock; " +
+    "ANTHROPIC_API_KEY is not set (shell or .env.local). Evals run the real agent and judge on the Claude API; " +
       "add the key to .env.local first.",
   );
   process.exit(2);

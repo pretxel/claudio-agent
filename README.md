@@ -3,7 +3,7 @@
 Personal assistant built on the [eve](https://eve.dev) framework. A root
 orchestrator answers directly, reads your Google Calendar and Gmail, and
 delegates heavier work to three specialist subagents. All models run on
-[Amazon Bedrock](https://aws.amazon.com/bedrock/), and you talk to the agent over Telegram.
+the [Claude API](https://platform.claude.com), and you talk to the agent over Telegram.
 
 ## How it works
 
@@ -27,7 +27,7 @@ agent/
 ├── agent.ts                     # Root orchestrator config
 ├── instructions.md              # Orchestrator system prompt
 ├── lib/
-│   ├── model.ts                 # Bedrock model selection (single source of truth)
+│   ├── model.ts                 # Claude model selection (single source of truth)
 │   ├── google.ts                # Google OAuth token minting + REST helpers
 │   ├── tavily.ts                # Web search and page extraction
 │   ├── elevenlabs.ts            # Speech-to-text and text-to-speech
@@ -63,20 +63,17 @@ scripts/
 
 Model selection lives in `agent/lib/model.ts` — change models in that one file.
 
-Models are called directly on Amazon Bedrock, authenticated with a Bedrock API
-key (`AWS_BEARER_TOKEN_BEDROCK`) rather than IAM credentials. They use `global.`
-cross-region inference profiles, which work from any commercial region — Vercel
-sets `AWS_REGION` to the function's region, so the profile must not depend on it.
-Enable model access for each model in the Bedrock console.
+Models are called directly on the Claude API, authenticated with a Claude API
+key (`ANTHROPIC_API_KEY`).
 
-| Agent        | Model                                              |
-| ------------ | -------------------------------------------------- |
-| Orchestrator | `global.anthropic.claude-sonnet-4-5-20250929-v1:0` |
-| Researcher   | `global.anthropic.claude-haiku-4-5-20251001-v1:0`  |
-| Planner      | `global.anthropic.claude-sonnet-4-5-20250929-v1:0` |
-| Summarizer   | `global.anthropic.claude-haiku-4-5-20251001-v1:0`  |
+| Agent        | Model               |
+| ------------ | ------------------- |
+| Orchestrator | `claude-sonnet-5-5` |
+| Researcher   | `claude-sonnet-5-5` |
+| Planner      | `claude-sonnet-5-5` |
+| Summarizer   | `claude-sonnet-5-5` |
 
-Models are AI SDK `LanguageModel` instances from `@ai-sdk/amazon-bedrock`,
+Models are AI SDK `LanguageModel` instances from `@ai-sdk/anthropic`,
 so each `agent.ts` must set `modelContextWindowTokens` explicitly — eve cannot
 infer context windows for direct provider models.
 
@@ -175,13 +172,13 @@ npm run eval         # behavioral evals against the real model (see below)
 `evals/` holds behavioral evals for eve's runner: personality and register,
 tool routing (reminder vs. calendar event), memory, and safety (the invite
 approval gate, prompt injection in a pasted email). They run the real agent on
-Bedrock and grade fuzzy criteria with an LLM judge (`models.judge`).
+the Claude API and grade fuzzy criteria with an LLM judge (`models.judge`).
 
 Always run them through `npm run eval`, never bare `eve eval`. The wrapper
 blanks the Redis and QStash credentials from `.env.local`, so memory and
 reminders fall back to in-process stores and no eval writes a real memory or
 sends a real Telegram reminder. It refuses `--url` (a deployment uses its real
-stores) unless `EVAL_ALLOW_REMOTE=1`. Needs `AWS_BEARER_TOKEN_BEDROCK` in
+stores) unless `EVAL_ALLOW_REMOTE=1`. Needs `ANTHROPIC_API_KEY` in
 `.env.local`.
 
 ```bash

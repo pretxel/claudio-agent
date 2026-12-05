@@ -40,7 +40,7 @@ export default telegramChannel({
     webhookSecretToken: () => process.env.TELEGRAM_WEBHOOK_SECRET_TOKEN!,
   },
   // Photos (receipts, screenshots) and PDFs (invoices) reach the model; without
-  // a policy eve never fetches them. Claude on Bedrock reads both natively.
+  // a policy eve never fetches them. Claude reads both natively.
   uploadPolicy: { allowedMediaTypes: ["image/*", "application/pdf"], maxBytes: 10 * 1024 * 1024 },
   // Replaces the default dispatch gate: private chats from the owner only.
   // Returning null drops the update without a reply.

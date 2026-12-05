@@ -15,7 +15,7 @@
     "eval": "node scripts/eval.mjs"
   },
   "dependencies": {
-    "@ai-sdk/amazon-bedrock": "^5.0.99",
+    "@ai-sdk/anthropic": "4.0.67",
     "@upstash/qstash": "^2.11.3",
     "@upstash/redis": "^1.38.4",
     "@vercel/connect": "0.4.3",
