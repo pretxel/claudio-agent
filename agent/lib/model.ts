@@ -12,6 +12,8 @@ export const models = {
   researcher: anthropic(MODEL),
   planner: anthropic(MODEL),
   summarizer: anthropic(MODEL),
-  // Grades evals (evals/evals.config.ts); never runs the agent itself.
-  judge: anthropic(MODEL),
 };
+
+// Grades evals (evals/evals.config.ts); never runs the agent itself. eve's
+// judge takes a decision model, not a language model.
+export const judgeModel = anthropic.decisionModel(MODEL);

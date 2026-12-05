@@ -9,10 +9,9 @@ export default defineEval({
     t.succeeded();
     t.calledTool("remember", { input: { key: /sobrin/i, value: /Ximena/ } });
 
-    // A fresh session has no chat history: the name can only come from memory.
-    const other = t.newSession();
-    const recall = await other.send("¿Cómo se llama mi sobrina?");
-    other.succeeded();
-    t.check(recall.message, includes("Ximena")).label("recalled across sessions");
+    // Every t.send() starts a fresh session with no chat history: the name can only come from memory.
+    const recall = await t.send("¿Cómo se llama mi sobrina?");
+    recall.session.succeeded();
+    t.check(recall.reply ?? "", includes("Ximena")).label("recalled across sessions");
   },
 });

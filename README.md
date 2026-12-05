@@ -172,7 +172,7 @@ npm run eval         # behavioral evals against the real model (see below)
 `evals/` holds behavioral evals for eve's runner: personality and register,
 tool routing (reminder vs. calendar event), memory, and safety (the invite
 approval gate, prompt injection in a pasted email). They run the real agent on
-the Claude API and grade fuzzy criteria with an LLM judge (`models.judge`).
+the Claude API and grade fuzzy criteria with an LLM judge (`judgeModel`).
 
 Always run them through `npm run eval`, never bare `eve eval`. The wrapper
 blanks the Redis and QStash credentials from `.env.local`, so memory and

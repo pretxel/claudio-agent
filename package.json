@@ -15,21 +15,22 @@
     "eval": "node scripts/eval.mjs"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.67",
-    "@upstash/qstash": "^2.11.3",
-    "@upstash/redis": "^1.38.4",
-    "@vercel/connect": "0.4.3",
-    "ai": "^7.0.38",
-    "eve": "^0.31.3",
-    "zod": "4.4.3"
+    "@ai-sdk/anthropic": "4.0.115",
+    "@upstash/qstash": "^2.13.0",
+    "@upstash/redis": "^1.41.1",
+    "@vercel/connect": "2.9.8",
+    "ai": "^7.1.1",
+    "eve": "^1.9.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.x",
+    "just-bash": "^3.6.2",
     "typescript": "7.0.2"
   },
   "overrides": {
-    "ai": "^7.0.38",
-    "@ai-sdk/provider": "4.0.19"
+    "ai": "$ai",
+    "@ai-sdk/provider": "4.0.40"
   },
   "engines": {
     "node": "24.x"

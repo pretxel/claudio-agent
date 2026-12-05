@@ -5,7 +5,6 @@ import {
 } from "eve/channels/telegram";
 import { synthesizeSpeech, transcribeAudio } from "#lib/elevenlabs.ts";
 import { downloadTelegramFile, sendTelegramVoice } from "#lib/telegram-media.ts";
-import { renderAuthorizationCompleted, renderAuthorizationPrompt } from "#lib/authorization-prompt.ts";
 import { renderTurnClock } from "#lib/temporal-context.ts";
 
 // The bot speaks for the owner's Google account, so only the owner may talk to
@@ -83,29 +82,22 @@ export default telegramChannel({
     return { auth: defaultTelegramAuth(message), context: [renderTurnClock()] };
   },
   events: {
-    // Telegram has no built-in sign-in UI: send the connection's login link as a message.
-    async "authorization.required"(data, channel) {
-      await channel.telegram.post(renderAuthorizationPrompt(data));
-    },
-    async "authorization.completed"(data, channel) {
-      const text = renderAuthorizationCompleted(data);
-      if (text) await channel.telegram.post(text);
-      else await channel.telegram.startTyping();
-    },
     // Answer in kind: a voice note gets a voice note, text gets text. A voice
     // reply falls back to text when it is too long or synthesis fails.
-    async "message.completed"(data, channel, ctx) {
-      if (data.finishReason === "tool-calls" || !data.message) return;
+    // Sign-in links, approvals and questions use eve's built-in Telegram rendering.
+    async "content.completed"(event, ctx) {
+      const { kind, phase, value } = event.data;
+      if (kind !== "text" || phase !== "reply" || typeof value !== "string" || !value) return;
 
-      const text = typeof data.message === "string" ? data.message : String(data.message);
+      const channel = ctx.channel;
       const chatId = channel.state.chatId;
       const voiceTurn = ctx.session.auth.current?.attributes.mode === "voice";
 
-      if (voiceTurn && voiceReplies !== "off" && chatId && text.length <= VOICE_REPLY_MAX_CHARS) {
+      if (voiceTurn && voiceReplies !== "off" && chatId && value.length <= VOICE_REPLY_MAX_CHARS) {
         try {
           await sendTelegramVoice({
             chatId,
-            audio: await synthesizeSpeech(text),
+            audio: await synthesizeSpeech(value),
             messageThreadId: channel.state.messageThreadId ?? undefined,
           });
           return;
@@ -114,7 +106,7 @@ export default telegramChannel({
         }
       }
 
-      await channel.telegram.post(data.message);
+      await channel.telegram.post(value);
     },
   },
 });

@@ -4,8 +4,6 @@
 import { defineDynamic, defineInstructions } from "eve/instructions";
 import { renderTemporalGuidance } from "#lib/temporal-context.ts";
 
-export default defineDynamic({
-  events: {
-    "session.started": () => defineInstructions({ markdown: renderTemporalGuidance() }),
-  },
-});
+// Dynamic rather than static so the time zone is read from the runtime
+// environment, not the build environment.
+export default defineDynamic(() => defineInstructions({ content: renderTemporalGuidance() }));
